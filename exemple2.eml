@@ -1,0 +1,9 @@
+budget 50 mJ par cycle;
+constante entier a = 2;
+constante entier b = 89;
+led l1 : broche;
+allumer(l1);
+pour i:a:b { 
+    pause(5 ms);
+} 
+eteindre(l1);
