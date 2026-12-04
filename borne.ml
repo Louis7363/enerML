@@ -33,15 +33,13 @@ let uni t =
     | _ -> 0
 
 let tableallume = Hashtbl.create 2
-let nball = ref 0
  
-let calbor   = function
+let calbor = function
   | Allumer (id) ->if (not(Hashtbl.mem tableallume id)) then
-                              nball := !nball + 1;
                                Hashtbl.add tableallume id 1; 0
   | Envoyer (_) -> 3
   | Eteindre (id) -> (match (Hashtbl.find_opt tableallume id) with
-                         | Some k -> Hashtbl.remove tableallume id; nball := !nball - 1;  k
+                         | Some k -> Hashtbl.remove tableallume id;  k
                          | None -> 0 )
   | Clignoter (_,e,t) -> 2 * uni t
   | Pause(_) ->  Hashtbl.iter (fun c v -> Hashtbl.replace tableallume c (v+1) ) tableallume;
@@ -62,9 +60,11 @@ and conbor   = function (*Peut être envisager un solveur SAT pour gagner un peu
          Hashtbl.reset tableallume;
          Hashtbl.iter (fun c v -> Hashtbl.add tableallume c v ) hashcopy;
          let b2 = bornel l2 in 
-         let h2 = Hashtbl.copy tableallume in
          Hashtbl.iter (fun c v -> if not (Hashtbl.mem tableallume c) then 
-                                    Hashtbl.add tableallume c v ) h1;
+                                    Hashtbl.add tableallume c v
+                                 else
+                                    Hashtbl.replace tableallume c (max v (Hashtbl.find tableallume c)); 
+         ) h1;
          max b1 b2
 
 and itebor = function
@@ -81,7 +81,7 @@ and itebor = function
 let borne prog = 
   match prog with
     | Budget(a,u1,u2), l -> let res = bornel l in
-                           if !nball = 0 then 
+                           if Hashtbl.length tableallume = 0 then 
                               res
                            else 
                               failwith "infinity"
