@@ -35,7 +35,7 @@ let uni t =
 let tableallume = Hashtbl.create 2
 let nball = ref 0
  
-let calbor boucle = function
+let calbor   = function
   | Allumer (id) ->if (not(Hashtbl.mem tableallume id)) then
                               nball := !nball + 1;
                                Hashtbl.add tableallume id 1; 0
@@ -44,35 +44,43 @@ let calbor boucle = function
                          | Some k -> Hashtbl.remove tableallume id; nball := !nball - 1;  k
                          | None -> 0 )
   | Clignoter (_,e,t) -> 2 * uni t
-  | Pause(_) -> (if (!boucle) then
-                   Hashtbl.iter (fun c v -> Hashtbl.replace tableallume c (v+1) ) tableallume);
+  | Pause(_) ->  Hashtbl.iter (fun c v -> Hashtbl.replace tableallume c (v+1) ) tableallume;
                 0
 
-  let rec bornel boucle = function
+  let rec bornel   = function
    | [] -> 0
-   | Declaration(_)::q -> bornel boucle q
-   | Action(a)::q -> let x = calbor boucle a  in x + bornel boucle q
-   | Iteration(i)::q -> let x = itebor i in x + bornel boucle q
-   | Conditionnel(c)::q -> let x = conbor boucle c in x + bornel boucle q
-and conbor boucle = function (*Peut être envisager un solveur SAT pour gagner un peu ? faudra que je fasse des calculs pour vérifier, ou alors faute du développeur *)
-    | Si (Vrai, l1, l2) -> bornel boucle l1
-    | Si (Faux, l1, l2) ->bornel boucle l2
-    | Si (_, l1, l2) -> let b1 = bornel boucle l1 in let b2 = bornel boucle l2 in max b1 b2
+   | Declaration(_)::q -> bornel   q
+   | Action(a)::q -> let x = calbor   a  in x + bornel   q
+   | Iteration(i)::q -> let x = itebor i in x + bornel   q
+   | Conditionnel(c)::q -> let x = conbor   c in x + bornel   q
+and conbor   = function (*Peut être envisager un solveur SAT pour gagner un peu ? faudra que je fasse des calculs pour vérifier, ou alors faute du développeur *)
+    | Si (Vrai, l1, l2) -> bornel   l1
+    | Si (Faux, l1, l2) ->bornel   l2
+    | Si (_, l1, l2) -> let hashcopy = Hashtbl.copy tableallume in 
+         let b1 = bornel l1 in 
+         let h1 = Hashtbl.copy tableallume in
+         Hashtbl.reset tableallume;
+         Hashtbl.iter (fun c v -> Hashtbl.add tableallume c v ) hashcopy;
+         let b2 = bornel l2 in 
+         let h2 = Hashtbl.copy tableallume in
+         Hashtbl.iter (fun c v -> if not (Hashtbl.mem tableallume c) then 
+                                    Hashtbl.add tableallume c v ) h1;
+         max b1 b2
 
 and itebor = function
   | Pour (id, Calcul(a), Calcul(b), l) ->( let na = calcul_valeur_f a in let nb = calcul_valeur_f b in
                            match na, nb with
                               | Nombre (k1), Nombre(k2) ->Hashtbl.iter (fun c v -> Hashtbl.replace tableallume c (v+(k2-k1 + 1)) ) tableallume                       ;      
-                              (k2 - k1 + 1) * bornel (ref true) l
+                              (k2 - k1 + 1) * bornel l
                               | _ -> failwith "erreur vérification bornes dans sémantique" )
-  | Toutes (_, _, l) -> bornel (ref true) l 
+  | Toutes (_, _, l) -> bornel l 
   | _ -> 0
 
 
 
 let borne prog = 
   match prog with
-    | Budget(a,u1,u2), l -> let res = bornel (ref false) l in
+    | Budget(a,u1,u2), l -> let res = bornel l in
                            if !nball = 0 then 
                               res
                            else 
