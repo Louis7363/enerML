@@ -60,6 +60,7 @@ rule next_token = parse
   | ";"   { POINT_VIRGULE }
   | ":"   { DEUX_POINTS }
   | ","   { VIRGULE }
+  (*IA pour les expressions régulières suivantes mais après les avoir fait à la main :*)
   | ['0'-'9']+ '.' ['0'-'9']+ as f  { DECIMAL (float_of_string f) }
   | ['0'-'9']+ as n                 { NOMBRE (int_of_string n) }
   | '"' ([^ '"']* as t) '"'        { CHAINE t }

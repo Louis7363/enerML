@@ -3249,56 +3249,56 @@ and __ocaml_lex_next_token_rec lexbuf __ocaml_lex_state =
 
   | 57 ->
 let
-# 63 "lexer.mll"
+# 64 "lexer.mll"
                                  f
 # 3255 "lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 63 "lexer.mll"
+# 64 "lexer.mll"
                                     ( DECIMAL (float_of_string f) )
 # 3259 "lexer.ml"
 
   | 58 ->
 let
-# 64 "lexer.mll"
+# 65 "lexer.mll"
                   n
 # 3265 "lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 64 "lexer.mll"
+# 65 "lexer.mll"
                                     ( NOMBRE (int_of_string n) )
 # 3269 "lexer.ml"
 
   | 59 ->
 let
-# 65 "lexer.mll"
+# 66 "lexer.mll"
                      t
 # 3275 "lexer.ml"
 = Lexing.sub_lexeme lexbuf (lexbuf.Lexing.lex_start_pos + 1) (lexbuf.Lexing.lex_curr_pos + -1) in
-# 65 "lexer.mll"
+# 66 "lexer.mll"
                                    ( CHAINE t )
 # 3279 "lexer.ml"
 
   | 60 ->
 let
-# 66 "lexer.mll"
+# 67 "lexer.mll"
                                                         nom
 # 3285 "lexer.ml"
 = Lexing.sub_lexeme lexbuf lexbuf.Lexing.lex_start_pos lexbuf.Lexing.lex_curr_pos in
-# 66 "lexer.mll"
+# 67 "lexer.mll"
                                                              ( IDENT nom )
 # 3289 "lexer.ml"
 
   | 61 ->
-# 67 "lexer.mll"
+# 68 "lexer.mll"
          ( FIN )
 # 3294 "lexer.ml"
 
   | 62 ->
 let
-# 68 "lexer.mll"
+# 69 "lexer.mll"
          c
 # 3300 "lexer.ml"
 = Lexing.sub_lexeme_char lexbuf lexbuf.Lexing.lex_start_pos in
-# 68 "lexer.mll"
+# 69 "lexer.mll"
             ( failwith "caractère non attendu" )
 # 3304 "lexer.ml"
 
